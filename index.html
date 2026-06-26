@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Appointment Booking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2a9d8f;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .doctor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .item {
+      background: #e9ecef;
+      padding: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .item:hover {
+      background: #d8e2dc;
+    }
+    .selected {
+      background: #a8dadc !important;
+      border: 2px solid #457b9d;
+    }
+    .form-section {
+      margin-top: 2rem;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0 0.2rem;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background: #2a9d8f;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #21867a;
+    }
+    .confirmation {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #d8f3dc;
+      border: 1px solid #95d5b2;
+      border-radius: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Doctor Appointment Booking</h1>
+    <p>Select your doctor, date, and time</p>
+  </header>
+
+  <div class="container">
+    <label for="category">Choose Category:</label>
+    <select id="category">
+      <option value="">--Select Category--</option>
+      <option value="primary">Primary Care Doctors</option>
+      <option value="specialists">Medical Specialists</option>
+      <option value="mental">Mental Health Specialists</option>
+    </select>
+
+    <div id="doctor-section"></div>
+
+    <div class="form-section">
+      <label for="date">Choose Date:</label>
+      <input type="date" id="date">
+
+      <label for="time">Choose Time:</label>
+      <select id="time">
+        <option value="">--Select Time--</option>
+        <option>09:00 AM</option>
+        <option>10:00 AM</option>
+        <option>11:00 AM</option>
+        <option>01:00 PM</option>
+        <option>02:00 PM</option>
+        <option>03:00 PM</option>
+      </select>
+
+      <button id="bookBtn">Book Appointment</button>
+    </div>
+
+    <div class="confirmation" id="confirmation"></div>
+  </div>
+
+  <script>
+    const doctors = {
+      primary: [
+        { name: "Dr. Maria Santos - Family Physician" },
+        { name: "Dr. John Cruz - General Practitioner" },
+        { name: "Dr. Angela Reyes - Internal Medicine" },
+        { name: "Dr. Michael Tan - Primary Care" },
+        { name: "Dr. Sophia Lim - General Medicine" },
+        { name: "Dr. David Lee - Family Doctor" },
+        { name: "Dr. Hannah Kim - Primary Care" },
+        { name: "Dr. Robert Mendoza - Internal Medicine" },
+        { name: "Dr. Emily Flores - General Practitioner" },
+        { name: "Dr. Peter Cruz - Family Physician" }
+      ],
+      specialists: [
+        { name: "Dr. Carlos Mendoza - Cardiologist" },
+        { name: "Dr. Sofia Lim - Dermatologist" },
+        { name: "Dr. Peter Tan - Orthopedic" },
+        { name: "Dr. Laura Chen - Neurologist" },
+        { name: "Dr. James Wong - Endocrinologist" },
+        { name: "Dr. Anna Cruz - Oncologist" },
+        { name: "Dr. Victor Reyes - Pulmonologist" },
+        { name: "Dr. Grace Lee - Gastroenterologist" },
+        { name: "Dr. Daniel Kim - Urologist" },
+        { name: "Dr. Olivia Santos - Nephrologist" }
+      ],
+      mental: [
+        { name: "Dr. Emily Flores - Psychologist" },
+        { name: "Dr. Robert Lee - Psychiatrist" },
+        { name: "Dr. Hannah Kim - Therapist" },
+        { name: "Dr. Jason Cruz - Counselor" },
+        { name: "Dr. Sarah Tan - Psychologist" },
+        { name: "Dr. Kevin Lim - Psychiatrist" },
+        { name: "Dr. Angela Reyes - Therapist" },
+        { name: "Dr. Thomas Wong - Counselor" },
+        { name: "Dr. Laura Chen - Psychologist" },
+        { name: "Dr. David Cruz - Psychiatrist" }
+      ]
+    };
+
+    let selectedDoctor = null;
+
+    document.getElementById('category').addEventListener('change', function() {
+      const section = document.getElementById('doctor-section');
+      section.innerHTML = '';
+      const category = this.value;
+      if (category && doctors[category]) {
+        const list = document.createElement('div');
+        list.className = 'doctor-list';
+        doctors[category].forEach(doc => {
+          const item = document.createElement('div');
+          item.className = 'item';
+          item.textContent = doc.name;
+          item.addEventListener('click', () => {
+            document.querySelectorAll('.item').forEach(d => d.classList.remove('selected'));
+            item.classList.add('selected');
+            selectedDoctor = doc.name;
+          });
+          list.appendChild(item);
+        });
+        section.appendChild(list);
+      }
+    });
+
+    document.getElementById('bookBtn').addEventListener('click', () => {
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      const confirmationBox = document.getElementById('confirmation');
+
+      if (!selectedDoctor || !date || !time) {
+        alert("Please select a doctor, date, and time.");
+        return;
+      }
+
+      confirmationBox.style.display = 'block';
+      confirmationBox.innerHTML = `
+        <h3>Appointment Confirmed!</h3>
+        <p><strong>Doctor:</strong> ${selectedDoctor}</p>
+        <p><strong>Date:</strong> ${date}</p>
+        <p><strong>Time:</strong> ${time}</p>
+      `;
+    });
+  </script>
+</body>
+</html>
